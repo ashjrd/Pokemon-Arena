@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>POKÉMON | THE POKEMON RISE</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="game-container">
+        <!-- Pokémon Background Image -->
+        <div class="pokemon-bg" id="pokemonBg">
+            <div class="bg-overlay"></div>
+        </div>
+
+        <!-- Audio Context Container -->
+        <div style="display: none;" id="audioInit"></div>
+
+        <!-- Main Menu -->
+        <div id="mainMenu" class="main-menu">
+            <div class="menu-logo">
+                <h1>⚡ POKEMON ⚡</h1>
+                <p>GROUND | WATER | FIRE</p>
+            </div>
+            <div class="menu-buttons">
+                <button id="startGameBtn" class="menu-btn">▶ START GAME</button>
+                <button id="settingsBtn" class="menu-btn">⚙ SETTINGS</button>
+                <button id="howToPlayBtn" class="menu-btn">📖 HOW TO PLAY</button>
+            </div>
+            <div class="menu-footer">
+                <p> POKEMON ARENA| EVERY BATTLE POKEMONS RISE</p>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="settingsPanel" class="settings-panel hidden">
+            <div class="settings-header">
+                <h2>⚙ SETTINGS</h2>
+                <button id="closeSettingsBtn" class="close-btn">✖</button>
+            </div>
+            <div class="settings-content">
+                <div class="setting-item">
+                    <label>🎵 BGM VOLUME</label>
+                    <input type="range" id="bgmVolume" min="0" max="100" value="50">
+                    <span id="bgmValue">50%</span>
+                    <button id="testBgmBtn" class="test-btn">▶ TEST</button>
+                </div>
+                <div class="setting-item">
+                    <label>🔊 SFX VOLUME</label>
+                    <input type="range" id="sfxVolume" min="0" max="100" value="70">
+                    <span id="sfxValue">70%</span>
+                    <button id="testSfxBtn" class="test-btn">▶ TEST</button>
+                </div>
+                <div class="setting-item">
+                    <label>🎨 EFFECT QUALITY</label>
+                    <select id="effectQuality">
+                        <option value="high">HIGH</option>
+                        <option value="medium" selected>MEDIUM</option>
+                        <option value="low">LOW</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>⚡ ANIMATION SPEED</label>
+                    <input type="range" id="animSpeed" min="0.5" max="1.5" step="0.1" value="1">
+                    <span id="speedValue">1.0x</span>
+                </div>
+                <div class="setting-item">
+                    <label>🌙 DARK MODE</label>
+                    <button id="darkModeBtn" class="toggle-btn">OFF</button>
+                </div>
+            </div>
+            <button id="saveSettingsBtn" class="save-btn">SAVE SETTINGS</button>
+        </div>
+
+        <!-- How To Play Panel -->
+        <div id="howToPlayPanel" class="how-to-play hidden">
+            <div class="htp-header">
+                <h2>📖 HOW TO PLAY</h2>
+                <button id="closeHtpBtn" class="close-btn">✖</button>
+            </div>
+            <div class="htp-content">
+                <div class="htp-section">
+                    <h3>🎮 BATTLE CONTROLS</h3>
+                    <p>• <strong>ATTACK 1,2,3</strong> - Unleash powerful moves</p>
+                    <p>• <strong>HEAL</strong> - Restore 30 HP (max per round)</p>
+                    <p>• <strong>RAGE ART</strong> - Ultimate attack when meter is full</p>
+                </div>
+                <div class="htp-section">
+                    <h3>⚡ RAGE SYSTEM</h3>
+                    <p>• Take or deal damage to fill your RAGE meter</p>
+                    <p>• At 100% RAGE, unleash RAGE ART for massive damage!</p>
+                    <p>• Enemy also has a RAGE meter and can use RAGE ART!</p>
+                </div>
+                <div class="htp-section">
+                    <h3>🌍 TYPE ADVANTAGE</h3>
+                    <p>• <span style="color:#b45309">GROUND</span> > <span style="color:#ef4444">FIRE</span> (1.5x damage)</p>
+                    <p>• <span style="color:#3b82f6">WATER</span> > <span style="color:#b45309">GROUND</span> (1.5x damage)</p>
+                    <p>• <span style="color:#ef4444">FIRE</span> > <span style="color:#3b82f6">WATER</span> (1.5x damage)</p>
+                </div>
+                <div class="htp-section">
+                    <h3>🏆 WIN CONDITIONS</h3>
+                    <p>• Win <strong>3 BATTLES</strong> to become champion!</p>
+                    <p>• <strong>Each battle has 3 ROUNDS</strong></p>
+                    <p>• Win 2 out of 3 rounds to win a battle</p>
+                    <p>• Each battle has a <strong>RANDOM ENEMY</strong></p>
+                    <p>• Lose a battle and restart from beginning</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Selection Screen -->
+        <div id="selectionScreen" class="selection-screen hidden">
+            <div class="selection-header">
+                <h1>⚡ POKÉMON ARENA ⚡</h1>
+                <p>GROUND | WATER | FIRE</p>
+            </div>
+            <div class="category-tabs">
+                <button class="cat-btn active" data-cat="all">ALL (30)</button>
+                <button class="cat-btn" data-cat="ground">🌍 GROUND (10)</button>
+                <button class="cat-btn" data-cat="water">💧 WATER (10)</button>
+                <button class="cat-btn" data-cat="fire">🔥 FIRE (10)</button>
+            </div>
+            <div class="pokemon-select-grid" id="pokemonGrid"></div>
+        </div>
+
+        <!-- Battle Screen -->
+        <div id="battleScreen" class="battle-screen hidden">
+            <!-- Top Menu Bar -->
+            <div class="top-menu-bar">
+                <button id="menuButton" class="menu-top-btn">☰ MENU</button>
+                <div class="battle-title">BATTLE ARENA</div>
+                <div class="placeholder"></div>
+            </div>
+
+            <!-- Battle Progress Indicator -->
+            <div class="battle-progress">
+                <span>⚔️ BATTLE <span id="currentBattleNum">1</span> / 3 ⚔️</span>
+                <span>🏆 ROUND <span id="currentRoundNum">1</span> / 3 🏆</span>
+            </div>
+
+            <!-- Pause Menu Overlay -->
+            <div id="pauseMenu" class="pause-menu hidden">
+                <div class="pause-content">
+                    <h2>⚡ PAUSED ⚡</h2>
+                    <button id="resumeBtn" class="pause-btn resume">▶ RESUME</button>
+                    <button id="pauseMainMenuBtn" class="pause-btn menu">🏠 MAIN MENU</button>
+                    <button id="pauseSettingsBtn" class="pause-btn settings">⚙ SETTINGS</button>
+                    <button id="closePauseBtn" class="pause-btn close">✖ CLOSE</button>
+                </div>
+            </div>
+
+            <!-- Health Bars -->
+            <div class="health-bars">
+                <div class="health-left">
+                    <div class="fighter-name player-name" id="playerName">PLAYER</div>
+                    <div class="health-bg"><div class="health-fill player-fill" id="playerHpFill"></div></div>
+                    <div class="hp-text"><span id="playerHpCurrent">0</span> / <span id="playerHpMax">0</span></div>
+                    <div class="rage-bg"><div class="rage-fill player-rage" id="playerRageFill"></div></div>
+                    <div class="rage-label">🔥 RAGE: <span id="playerRagePercent">0</span>%</div>
+                </div>
+                <div class="vs-circle">VS</div>
+                <div class="health-right">
+                    <div class="fighter-name enemy-name" id="enemyName">ENEMY</div>
+                    <div class="health-bg"><div class="health-fill enemy-fill" id="enemyHpFill"></div></div>
+                    <div class="hp-text"><span id="enemyHpCurrent">0</span> / <span id="enemyHpMax">0</span></div>
+                    <div class="rage-bg"><div class="rage-fill enemy-rage" id="enemyRageFill"></div></div>
+                    <div class="rage-label">🔥 RAGE: <span id="enemyRagePercent">0</span>%</div>
+                </div>
+            </div>
+
+            <!-- Character Images -->
+            <div class="battle-arena">
+                <div class="fighter-card player-card" id="playerCard">
+                    <img id="playerSprite" src="" alt="Player">
+                    <canvas id="playerEffectCanvas" class="effect-canvas"></canvas>
+                    <div class="fighter-label">YOUR POKÉMON</div>
+                </div>
+                <div class="fighter-card enemy-card" id="enemyCard">
+                    <img id="enemySprite" src="" alt="Enemy">
+                    <canvas id="enemyEffectCanvas" class="effect-canvas"></canvas>
+                    <div class="fighter-label">WILD POKÉMON</div>
+                </div>
+            </div>
+
+            <!-- Round Win Counter -->
+            <div class="win-counter">
+                <div class="win-box"><span class="win-icon">🏆</span> ROUND WINS <span id="playerWins">0</span></div>
+                <div class="win-box"><span class="win-icon">🏆</span> ROUND WINS <span id="enemyWins">0</span></div>
+            </div>
+
+            <!-- Rage Art Alerts -->
+            <div id="playerRageAlert" class="rage-alert hidden">🔥 YOUR RAGE ART READY! 🔥</div>
+            <div id="enemyRageAlert" class="rage-alert hidden">⚠️ ENEMY RAGE ART READY! ⚠️</div>
+
+            <!-- Battle Messages -->
+            <div class="battle-messages">
+                <div class="impact-text" id="impactText">FIGHT!</div>
+                <div class="log-area" id="logArea"></div>
+            </div>
+
+            <!-- Move Buttons -->
+            <div class="move-panel">
+                <button id="attack1Btn" class="move-btn move1"><span class="move-num">1</span> <span id="attack1Name">ATTACK</span></button>
+                <button id="attack2Btn" class="move-btn move2"><span class="move-num">2</span> <span id="attack2Name">ATTACK</span></button>
+                <button id="attack3Btn" class="move-btn move3"><span class="move-num">3</span> <span id="attack3Name">ATTACK</span></button>
+                <button id="healBtn" class="move-btn heal-move">💚 HEAL</button>
+                <button id="rageArtBtn" class="move-btn rage-move" disabled>💀 RAGE ART</button>
+            </div>
+        </div>
+
+        <!-- Victory Screen -->
+        <div id="victoryScreen" class="victory-screen hidden">
+            <div class="victory-box">
+                <h1>🏆 CHAMPION! 🏆</h1>
+                <h2>YOU DEFEATED 3 BATTLES!</h2>
+                <p>Congratulations, Trainer!</p>
+                <button id="playAgainVictoryBtn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
